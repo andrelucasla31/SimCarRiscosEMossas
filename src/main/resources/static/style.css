@@ -1,0 +1,57 @@
+/* ==========================================================================
+   SIM CAR RISCOS E MOSSAS - Estilos Personalizados & Otimização Mobile
+   ========================================================================== */
+
+/* Fonte Inter padrão */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Evitar overflow horizontal indesejado em telas móveis */
+html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
+}
+
+/* Remover highlight azul padrão ao tocar na tela no mobile */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Previne zoom automático desagradável no iOS Safari ao focar inputs */
+@media (max-width: 640px) {
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Rolagem suave nativa com aceleração de hardware */
+.custom-scrollbar {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Barra de rolagem personalizada e discreta */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Transições suaves para modais e interações */
+.transition-smooth {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}

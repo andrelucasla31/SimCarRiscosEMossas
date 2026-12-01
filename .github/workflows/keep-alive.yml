@@ -1,0 +1,17 @@
+name: Keep Alive SIM CAR RISCOS E MOSSAS
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-render:
+    name: Ping Keep-Alive Render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar requisição HTTP para acordar / manter ativo
+        run: |
+          echo "Enviando ping para endpoints da SIM CAR RISCOS E MOSSAS..."
+          curl -s -L -m 45 "https://simcarriscosemossas.onrender.com/api/ping" -o /dev/null -w "Status HTTP SIM CAR /api/ping: %{http_code}\n" || true
+          curl -s -L -m 45 "https://simcarriscosemossas.onrender.com/login.html" -o /dev/null -w "Status HTTP SIM CAR /login.html: %{http_code}\n" || true

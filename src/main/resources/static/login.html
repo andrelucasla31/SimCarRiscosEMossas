@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Login - SIM CAR RISCOS E MOSSAS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261201_01">
+</head>
+
+<body class="bg-slate-950 text-slate-800 antialiased min-h-screen flex items-center justify-center p-4">
+    <main class="w-full max-w-md">
+        <div class="flex items-center justify-center gap-3 mb-8 text-white">
+            <div
+                class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg shadow-emerald-500/30">
+                <i class="fa-solid fa-car"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-xl sm:text-2xl leading-none">SIM CAR <span class="text-emerald-400">RISCOS E MOSSAS</span></h1>
+                <p class="text-sm text-slate-400 mt-1">Caderneta Digital de Cobrança</p>
+            </div>
+        </div>
+
+        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xl">
+            <div class="mb-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2">Acesso restrito</p>
+                <h2 class="text-2xl font-extrabold text-slate-900">Bem-vindo de volta</h2>
+                <p class="text-sm text-slate-500 mt-1">Entre para acessar o controle do fiado.</p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-username"
+                        class="block text-xs font-bold text-slate-600 uppercase mb-1">Usuário</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input type="text" id="login-username" required minlength="3" autocomplete="username"
+                            placeholder="Digite seu usuário"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 pl-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-base sm:text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password"
+                        class="block text-xs font-bold text-slate-600 uppercase mb-1">Senha</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input type="password" id="login-password" required minlength="6" autocomplete="current-password"
+                            placeholder="Digite sua senha"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 pl-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-base sm:text-sm">
+                    </div>
+                </div>
+
+                <p id="login-error" class="hidden text-sm font-semibold text-rose-600 text-center" aria-live="polite">
+                    Usuário ou senha inválidos.</p>
+
+                <button type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Entrar no sistema
+                </button>
+            </form>
+        </section>
+    </main>
+    <script src="login.js?v=20261106_01"></script>
+</body>
+
+</html>
