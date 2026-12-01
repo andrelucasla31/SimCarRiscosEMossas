@@ -74,13 +74,30 @@ public class ClienteController {
 
         cliente.setNome(cliente.getNome().trim());
         cliente.setTelefone(cliente.getTelefone().trim());
+
+        String cpfSanitizado = limparTexto(cliente.getCpf(), 20);
+        if (cpfSanitizado != null) {
+            Optional<Cliente> existenteCpf = clienteRepository.findByCpf(cpfSanitizado);
+            if (existenteCpf.isPresent()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Já existe um cliente cadastrado com este CPF/CNPJ."));
+            }
+        }
+        cliente.setCpf(cpfSanitizado);
+        cliente.setEmail(limparTexto(cliente.getEmail(), 100));
+        cliente.setEndereco(limparTexto(cliente.getEndereco(), 250));
+        cliente.setVeiculo(limparTexto(cliente.getVeiculo(), 150));
+        String placa = limparTexto(cliente.getPlaca(), 20);
+        cliente.setPlaca(placa != null ? placa.toUpperCase() : null);
+        cliente.setCor(limparTexto(cliente.getCor(), 50));
+        cliente.setAnoFabricacao(limparTexto(cliente.getAnoFabricacao(), 20));
+        cliente.setObservacoes(limparTexto(cliente.getObservacoes(), 500));
+
         if (cliente.getLimiteCredito() == null) {
             cliente.setLimiteCredito(BigDecimal.ZERO);
         }
         if (cliente.getCreditoDisponivel() == null) {
             cliente.setCreditoDisponivel(cliente.getLimiteCredito());
         }
-        cliente.setDataPagamento(null);
 
         Cliente clienteSalvo = clienteRepository.save(cliente);
         return ResponseEntity.ok(clienteSalvo);
@@ -100,14 +117,31 @@ public class ClienteController {
             if (dadosAtualizados.getNome().trim().isEmpty()) {
                 return ResponseEntity.badRequest().body(Map.of("message", "O nome do cliente não pode ser vazio."));
             }
-            cliente.setNome(dadosAtualizados.getNome().trim());
+            cliente.setNome(limparTexto(dadosAtualizados.getNome(), 150));
         }
         if (dadosAtualizados.getTelefone() != null) {
             if (dadosAtualizados.getTelefone().trim().isEmpty()) {
                 return ResponseEntity.badRequest().body(Map.of("message", "O telefone do cliente não pode ser vazio."));
             }
-            cliente.setTelefone(dadosAtualizados.getTelefone().trim());
+            cliente.setTelefone(limparTexto(dadosAtualizados.getTelefone(), 30));
         }
+        String cpfSanitizado = limparTexto(dadosAtualizados.getCpf(), 20);
+        if (cpfSanitizado != null) {
+            Optional<Cliente> existenteCpf = clienteRepository.findByCpf(cpfSanitizado);
+            if (existenteCpf.isPresent() && !existenteCpf.get().getId().equals(clienteId)) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Já existe outro cliente cadastrado com este CPF/CNPJ."));
+            }
+        }
+        cliente.setCpf(cpfSanitizado);
+        cliente.setEmail(limparTexto(dadosAtualizados.getEmail(), 100));
+        cliente.setEndereco(limparTexto(dadosAtualizados.getEndereco(), 250));
+        cliente.setVeiculo(limparTexto(dadosAtualizados.getVeiculo(), 150));
+        String placa = limparTexto(dadosAtualizados.getPlaca(), 20);
+        cliente.setPlaca(placa != null ? placa.toUpperCase() : null);
+        cliente.setCor(limparTexto(dadosAtualizados.getCor(), 50));
+        cliente.setAnoFabricacao(limparTexto(dadosAtualizados.getAnoFabricacao(), 20));
+        cliente.setObservacoes(limparTexto(dadosAtualizados.getObservacoes(), 500));
+
         if (dadosAtualizados.getLimiteCredito() != null) {
             if (dadosAtualizados.getLimiteCredito().compareTo(BigDecimal.ZERO) < 0) {
                 return ResponseEntity.badRequest().body(Map.of("message", "O limite de crédito não pode ser negativo."));
@@ -210,12 +244,13 @@ public class ClienteController {
             }
         }
 
-        // Sanitização de forma de pagamento (Pix, Ticket, Dinheiro)
+        // Sanitização de forma de pagamento (Dinheiro, Pix, Crédito, Débito, Transferência)
         if (transacao.getTipo() == TipoTransacao.PAYMENT) {
             String fp = transacao.getFormaPagamento();
             if (fp != null && !fp.isBlank()) {
                 fp = fp.trim().toUpperCase();
-                if (!fp.equals("PIX") && !fp.equals("TICKET") && !fp.equals("DINHEIRO")) {
+                if (!fp.equals("PIX") && !fp.equals("CREDITO") && !fp.equals("DEBITO")
+                        && !fp.equals("DINHEIRO") && !fp.equals("TRANSFERENCIA") && !fp.equals("TICKET")) {
                     fp = "DINHEIRO";
                 }
             } else {
@@ -297,5 +332,12 @@ public class ClienteController {
             }
         }
         return false;
+    }
+
+    private String limparTexto(String valor, int maxLen) {
+        if (valor == null) return null;
+        String trimmed = valor.trim();
+        if (trimmed.isEmpty()) return null;
+        return trimmed.length() > maxLen ? trimmed.substring(0, maxLen) : trimmed;
     }
 }

@@ -45,6 +45,11 @@ public class ClienteService {
                 clienteExistente.setTelefone(cliente.getTelefone());
                 clienteExistente.setEmail(cliente.getEmail());
                 clienteExistente.setEndereco(cliente.getEndereco());
+                clienteExistente.setVeiculo(cliente.getVeiculo());
+                clienteExistente.setPlaca(cliente.getPlaca());
+                clienteExistente.setCor(cliente.getCor());
+                clienteExistente.setAnoFabricacao(cliente.getAnoFabricacao());
+                clienteExistente.setObservacoes(cliente.getObservacoes());
                 clienteExistente.setLimiteCredito(cliente.getLimiteCredito());
                 clienteExistente.setCreditoDisponivel(cliente.getCreditoDisponivel());
                 clienteExistente.setAtivo(cliente.getAtivo());

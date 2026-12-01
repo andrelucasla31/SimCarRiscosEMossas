@@ -8,30 +8,25 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Login - SIM CAR RISCOS E MOSSAS</title>
+    <link rel="icon" type="image/png" href="images/logo-simcar.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261201_01">
+    <link rel="stylesheet" href="style.css?v=20261201_03">
 </head>
 
-<body class="bg-slate-950 text-slate-800 antialiased min-h-screen flex items-center justify-center p-4">
+<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-slate-800 antialiased min-h-screen flex items-center justify-center p-4">
     <main class="w-full max-w-md">
-        <div class="flex items-center justify-center gap-3 mb-8 text-white">
-            <div
-                class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg shadow-emerald-500/30">
-                <i class="fa-solid fa-car"></i>
-            </div>
-            <div>
-                <h1 class="font-extrabold text-xl sm:text-2xl leading-none">SIM CAR <span class="text-emerald-400">RISCOS E MOSSAS</span></h1>
-                <p class="text-sm text-slate-400 mt-1">Caderneta Digital de Cobrança</p>
-            </div>
+        <div class="bg-white rounded-2xl p-4 mb-6 shadow-xl shadow-blue-950/40 border border-blue-200/60 flex flex-col items-center text-center">
+            <img src="images/logo-simcar.png" alt="SIM CAR RISCOS E MOSSAS" class="w-full max-w-[330px] h-auto object-contain">
+            <p class="text-[11px] font-bold tracking-wider uppercase text-slate-500 mt-1">Sistema de Controle de Oficina &bull; O.S. &amp; Orçamentos</p>
         </div>
 
         <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xl">
             <div class="mb-6">
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2">Acesso restrito</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Acesso restrito</p>
                 <h2 class="text-2xl font-extrabold text-slate-900">Bem-vindo de volta</h2>
-                <p class="text-sm text-slate-500 mt-1">Entre para acessar o controle do fiado.</p>
+                <p class="text-sm text-slate-500 mt-1">Entre para acessar o painel da SIM CAR RISCOS E MOSSAS.</p>
             </div>
 
             <form id="login-form" class="space-y-4">
@@ -42,7 +37,7 @@
                         <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
                         <input type="text" id="login-username" required minlength="3" autocomplete="username"
                             placeholder="Digite seu usuário"
-                            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 pl-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-base sm:text-sm">
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 pl-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium text-base sm:text-sm">
                     </div>
                 </div>
 
@@ -53,7 +48,7 @@
                         <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
                         <input type="password" id="login-password" required minlength="6" autocomplete="current-password"
                             placeholder="Digite sua senha"
-                            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 pl-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-base sm:text-sm">
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 pl-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium text-base sm:text-sm">
                     </div>
                 </div>
 
@@ -61,14 +56,14 @@
                     Usuário ou senha inválidos.</p>
 
                 <button type="submit"
-                    class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-md">
+                    class="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-blue-600/25">
                     <i class="fa-solid fa-arrow-right-to-bracket"></i>
                     Entrar no sistema
                 </button>
             </form>
         </section>
     </main>
-    <script src="login.js?v=20261106_01"></script>
+    <script src="login.js?v=20261201_03"></script>
 </body>
 
 </html>

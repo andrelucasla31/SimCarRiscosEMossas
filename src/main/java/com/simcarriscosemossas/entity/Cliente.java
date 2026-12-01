@@ -40,7 +40,7 @@ public class Cliente {
     @Column(nullable = false, length = 150)
     private String nome;
 
-    @Column(unique = true, length = 11)
+    @Column(unique = true, length = 20)
     private String cpf;
 
     @Column(length = 20)
@@ -51,6 +51,21 @@ public class Cliente {
 
     @Column(length = 250)
     private String endereco;
+
+    @Column(length = 150)
+    private String veiculo;
+
+    @Column(length = 20)
+    private String placa;
+
+    @Column(length = 50)
+    private String cor;
+
+    @Column(length = 20)
+    private String anoFabricacao;
+
+    @Column(length = 500)
+    private String observacoes;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal limiteCredito;

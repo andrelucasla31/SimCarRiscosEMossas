@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -24,11 +25,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.simcarriscosemossas.entity.Cliente;
 import com.simcarriscosemossas.entity.ConfiguracaoLoja;
+import com.simcarriscosemossas.entity.Funcionario;
+import com.simcarriscosemossas.entity.Orcamento;
+import com.simcarriscosemossas.entity.OrcamentoItem;
 import com.simcarriscosemossas.entity.Transacao;
 import com.simcarriscosemossas.entity.Usuario;
 import com.simcarriscosemossas.entity.enums.TipoTransacao;
 import com.simcarriscosemossas.repository.ClienteRepository;
 import com.simcarriscosemossas.repository.ConfiguracaoLojaRepository;
+import com.simcarriscosemossas.repository.FuncionarioRepository;
+import com.simcarriscosemossas.repository.OrcamentoRepository;
 import com.simcarriscosemossas.repository.TransacaoRepository;
 import com.simcarriscosemossas.repository.UsuarioRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -56,6 +62,12 @@ public class BackupService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private OrcamentoRepository orcamentoRepository;
+
+    @Autowired
+    private FuncionarioRepository funcionarioRepository;
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
@@ -110,6 +122,8 @@ public class BackupService {
         List<Cliente> clientes = clienteRepository.findAll();
         ConfiguracaoLoja loja = configuracaoLojaRepository.findAll().stream().findFirst().orElse(null);
         List<Usuario> usuarios = usuarioRepository.findAll();
+        List<Orcamento> orcamentos = orcamentoRepository.findAll();
+        List<Funcionario> funcionarios = funcionarioRepository.findAllByOrderByNomeAsc();
 
         BigDecimal totalSaldoDevedor = BigDecimal.ZERO;
         int totalTransacoes = 0;
@@ -131,6 +145,7 @@ public class BackupService {
         estatisticas.put("totalClientesComDebito", totalClientesComDebito);
         estatisticas.put("totalTransacoes", totalTransacoes);
         estatisticas.put("totalSaldoDevedor", totalSaldoDevedor);
+        estatisticas.put("totalOrcamentos", orcamentos.size());
         estatisticas.put("dataGeracaoFormatada", LocalDateTime.now().format(FORMATO_DATA_HORA));
 
         // Usuários mapeados com segurança (mantendo hash para restauração)
@@ -155,6 +170,8 @@ public class BackupService {
         backup.put("loja", loja);
         backup.put("usuarios", usuariosExport);
         backup.put("clientes", clientes);
+        backup.put("funcionarios", funcionarios);
+        backup.put("orcamentos", orcamentos);
 
         return backup;
     }
@@ -303,6 +320,8 @@ public class BackupService {
             log.warn("[Backup] Limpando dados atuais antes de restaurar...");
             transacaoRepository.deleteAll();
             clienteRepository.deleteAll();
+            orcamentoRepository.deleteAll();
+            funcionarioRepository.deleteAll();
         }
 
         // Restaura configurações da loja se presentes
@@ -329,6 +348,11 @@ public class BackupService {
                 if (cNode.hasNonNull("telefone")) cliente.setTelefone(cNode.get("telefone").asText());
                 if (cNode.hasNonNull("email")) cliente.setEmail(cNode.get("email").asText());
                 if (cNode.hasNonNull("endereco")) cliente.setEndereco(cNode.get("endereco").asText());
+                if (cNode.hasNonNull("veiculo")) cliente.setVeiculo(cNode.get("veiculo").asText());
+                if (cNode.hasNonNull("placa")) cliente.setPlaca(cNode.get("placa").asText());
+                if (cNode.hasNonNull("cor")) cliente.setCor(cNode.get("cor").asText());
+                if (cNode.hasNonNull("anoFabricacao")) cliente.setAnoFabricacao(cNode.get("anoFabricacao").asText());
+                if (cNode.hasNonNull("observacoes")) cliente.setObservacoes(cNode.get("observacoes").asText());
                 if (cNode.hasNonNull("limiteCredito")) cliente.setLimiteCredito(new BigDecimal(cNode.get("limiteCredito").asText()));
                 if (cNode.hasNonNull("creditoDisponivel")) cliente.setCreditoDisponivel(new BigDecimal(cNode.get("creditoDisponivel").asText()));
                 if (cNode.hasNonNull("ativo")) cliente.setAtivo(cNode.get("ativo").asBoolean());
@@ -391,13 +415,106 @@ public class BackupService {
             }
         }
 
+        // Restaura funcionários caso estejam no arquivo
+        int funcionariosRestaurados = 0;
+        if (root.has("funcionarios") && root.get("funcionarios").isArray()) {
+            for (JsonNode fNode : root.get("funcionarios")) {
+                String cpfFunc = fNode.hasNonNull("cpf") ? fNode.get("cpf").asText() : null;
+                if (cpfFunc != null && funcionarioRepository.findByCpf(cpfFunc).isPresent()) {
+                    continue;
+                }
+                Funcionario func = Funcionario.builder()
+                        .nome(fNode.hasNonNull("nome") ? fNode.get("nome").asText() : "Funcionário")
+                        .cpf(cpfFunc)
+                        .pix(fNode.hasNonNull("pix") ? fNode.get("pix").asText() : null)
+                        .telefone(fNode.hasNonNull("telefone") ? fNode.get("telefone").asText() : "Não informado")
+                        .endereco(fNode.hasNonNull("endereco") ? fNode.get("endereco").asText() : null)
+                        .especialidade(fNode.hasNonNull("especialidade") ? fNode.get("especialidade").asText() : null)
+                        .valorMaoDeObra(fNode.hasNonNull("valorMaoDeObra") ? new BigDecimal(fNode.get("valorMaoDeObra").asText()) : BigDecimal.ZERO)
+                        .observacoes(fNode.hasNonNull("observacoes") ? fNode.get("observacoes").asText() : null)
+                        .ativo(!fNode.hasNonNull("ativo") || fNode.get("ativo").asBoolean())
+                        .build();
+                funcionarioRepository.save(func);
+                funcionariosRestaurados++;
+            }
+        }
+
+        // Restaura orçamentos caso estejam no arquivo
+        int orcamentosRestaurados = 0;
+        if (root.has("orcamentos") && root.get("orcamentos").isArray()) {
+            for (JsonNode oNode : root.get("orcamentos")) {
+                Integer numero = oNode.hasNonNull("numero") ? oNode.get("numero").asInt() : null;
+                if (numero == null || orcamentoRepository.existsByNumero(numero)) {
+                    numero = (orcamentoRepository.findMaxNumero() != null ? orcamentoRepository.findMaxNumero() : 0) + 1;
+                }
+                Orcamento orc = new Orcamento();
+                orc.setNumero(numero);
+                if (oNode.hasNonNull("clienteId")) orc.setClienteId(oNode.get("clienteId").asLong());
+                orc.setClienteNome(oNode.hasNonNull("clienteNome") ? oNode.get("clienteNome").asText() : "Cliente");
+                if (oNode.hasNonNull("clienteTelefone")) orc.setClienteTelefone(oNode.get("clienteTelefone").asText());
+                if (oNode.hasNonNull("clienteEndereco")) orc.setClienteEndereco(oNode.get("clienteEndereco").asText());
+                if (oNode.hasNonNull("veiculo")) orc.setVeiculo(oNode.get("veiculo").asText());
+                if (oNode.hasNonNull("placa")) orc.setPlaca(oNode.get("placa").asText());
+                if (oNode.hasNonNull("cor")) orc.setCor(oNode.get("cor").asText());
+                if (oNode.hasNonNull("anoFabricacao")) orc.setAnoFabricacao(oNode.get("anoFabricacao").asText());
+                if (oNode.hasNonNull("quilometragem")) orc.setQuilometragem(oNode.get("quilometragem").asText());
+                if (oNode.hasNonNull("funcionarioId")) orc.setFuncionarioId(oNode.get("funcionarioId").asLong());
+                if (oNode.hasNonNull("responsavel")) orc.setResponsavel(oNode.get("responsavel").asText());
+                if (oNode.hasNonNull("valorMaoDeObraFuncionario")) orc.setValorMaoDeObraFuncionario(new BigDecimal(oNode.get("valorMaoDeObraFuncionario").asText()));
+                if (oNode.hasNonNull("maoDeObraFuncionarioPaga")) orc.setMaoDeObraFuncionarioPaga(oNode.get("maoDeObraFuncionarioPaga").asBoolean());
+                if (oNode.hasNonNull("dataPagamentoFuncionario")) {
+                    try { orc.setDataPagamentoFuncionario(LocalDateTime.parse(oNode.get("dataPagamentoFuncionario").asText())); } catch (Exception ignored) {}
+                }
+                if (oNode.hasNonNull("lancadoFinanceiro")) orc.setLancadoFinanceiro(oNode.get("lancadoFinanceiro").asBoolean());
+                if (oNode.hasNonNull("pago")) orc.setPago(oNode.get("pago").asBoolean());
+                if (oNode.hasNonNull("formaPagamentoRecebida")) orc.setFormaPagamentoRecebida(oNode.get("formaPagamentoRecebida").asText());
+                if (oNode.hasNonNull("dataPagamento")) {
+                    try { orc.setDataPagamento(LocalDateTime.parse(oNode.get("dataPagamento").asText())); } catch (Exception ignored) {}
+                }
+                if (oNode.hasNonNull("dataEntrada")) {
+                    try { orc.setDataEntrada(LocalDate.parse(oNode.get("dataEntrada").asText())); } catch (Exception ignored) {}
+                }
+                if (oNode.hasNonNull("dataRetirada")) {
+                    try { orc.setDataRetirada(LocalDate.parse(oNode.get("dataRetirada").asText())); } catch (Exception ignored) {}
+                }
+                if (oNode.hasNonNull("servicosTerceiros")) orc.setServicosTerceiros(new BigDecimal(oNode.get("servicosTerceiros").asText()));
+                if (oNode.hasNonNull("materialUsado")) orc.setMaterialUsado(new BigDecimal(oNode.get("materialUsado").asText()));
+                if (oNode.hasNonNull("maoDeObra")) orc.setMaoDeObra(new BigDecimal(oNode.get("maoDeObra").asText()));
+                if (oNode.hasNonNull("formaPagamento")) orc.setFormaPagamento(oNode.get("formaPagamento").asText());
+                if (oNode.hasNonNull("validadeDias")) orc.setValidadeDias(oNode.get("validadeDias").asInt());
+                if (oNode.hasNonNull("status")) orc.setStatus(oNode.get("status").asText());
+                if (oNode.hasNonNull("observacoes")) orc.setObservacoes(oNode.get("observacoes").asText());
+                if (oNode.hasNonNull("operador")) orc.setOperador(oNode.get("operador").asText());
+
+                List<OrcamentoItem> itens = new ArrayList<>();
+                if (oNode.has("itens") && oNode.get("itens").isArray()) {
+                    int ordem = 0;
+                    for (JsonNode iNode : oNode.get("itens")) {
+                        OrcamentoItem item = OrcamentoItem.builder()
+                                .descricao(iNode.hasNonNull("descricao") ? iNode.get("descricao").asText() : "Serviço")
+                                .valor(iNode.hasNonNull("valor") ? new BigDecimal(iNode.get("valor").asText()) : BigDecimal.ZERO)
+                                .ordem(iNode.hasNonNull("ordem") ? iNode.get("ordem").asInt() : ordem)
+                                .orcamento(orc)
+                                .build();
+                        itens.add(item);
+                        ordem++;
+                    }
+                }
+                orc.setItens(itens);
+                orc.recalcularTotalGeral();
+                orcamentoRepository.save(orc);
+                orcamentosRestaurados++;
+            }
+        }
+
         Map<String, Object> resp = new HashMap<>();
         resp.put("sucesso", true);
         resp.put("clientesRestaurados", clientesRestaurados);
         resp.put("transacoesRestauradas", transacoesRestauradas);
         resp.put("usuariosRestaurados", usuariosRestaurados);
-        resp.put("mensagem", String.format("Restauração concluída! %d clientes e %d transações recuperados com sucesso.",
-                clientesRestaurados, transacoesRestauradas));
+        resp.put("orcamentosRestaurados", orcamentosRestaurados);
+        resp.put("mensagem", String.format("Restauração concluída! %d clientes, %d transações e %d orçamentos recuperados com sucesso.",
+                clientesRestaurados, transacoesRestauradas, orcamentosRestaurados));
 
         return resp;
     }
